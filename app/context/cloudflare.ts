@@ -1,15 +1,15 @@
-import { createContext } from "react-router"
-import { getRouterArgs } from "./router-args";
+import { AsyncLocalStorage } from "node:async_hooks";
 
 export interface CloudflareContext {
   env: Env,
   ctx: ExecutionContext
 }
 
-export const CloudflareContext = createContext<CloudflareContext>();
+export const CloudflareContext = new AsyncLocalStorage<CloudflareContext>();
 
 export function getCloudflare() {
-  const args = getRouterArgs();
+  const cf = CloudflareContext.getStore();
+  if(!cf) throw new Error("Could not get Cloudflare context");
 
-  return args.get(CloudflareContext);
+  return cf;
 }
